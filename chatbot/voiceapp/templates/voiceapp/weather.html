@@ -1,0 +1,28 @@
+{% extends 'voiceapp/layout.html' %}
+
+{% block content %}
+<div class="w-full flex justify-center mt-16">
+  <div class="bg-white shadow-lg rounded-xl p-6 w-full max-w-xl">
+    <h2 class="text-xl font-bold mb-4 text-center">🌦️ Weather</h2>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="text" name="location" placeholder="Enter city..." class="w-full border p-2 rounded" required />
+      
+      <!-- 🟩 Gray/Black Button -->
+      <button type="submit" class="w-full bg-gray-800 text-white py-2 rounded hover:bg-black">
+        Check Weather
+      </button>
+    </form>
+
+    {% if weather_response %}
+      <div class="mt-4 text-center text-lg font-medium">
+        {{ weather_response }}<br />
+        {% if weather_icon_url %}
+          <img src="{{ weather_icon_url }}" alt="Weather Icon" class="mx-auto mt-2 w-12 h-12" />
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

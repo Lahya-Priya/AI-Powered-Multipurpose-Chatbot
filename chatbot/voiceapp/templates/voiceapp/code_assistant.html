@@ -1,0 +1,108 @@
+{% extends 'voiceapp/layout.html' %}
+{% block content %}
+
+<!-- Highlight.js + Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/monokai.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<div class="w-full min-h-screen bg-gray-100 py-10 px-4">
+  <div class="bg-white p-6 rounded-xl shadow-md w-full max-w-5xl mx-auto">
+    <h2 class="text-3xl font-bold text-center mb-8">👨‍💻 AI Coding Assistant</h2>
+
+    <!-- Form -->
+    <form method="POST" class="space-y-4">
+      {% csrf_token %}
+
+      <!-- Input + Mic -->
+      <div class="relative w-full">
+        <input type="text" name="query" id="query-input" value="{{ query }}"
+               placeholder="e.g., create a login form in Django"
+               class="w-full p-3 pr-12 border border-gray-300 rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+               required>
+
+        <!-- Mic Button inside input -->
+        <button type="button" onclick="startVoice()" class="absolute right-2 top-1/2 -translate-y-1/2">
+          <div class="bg-gray-200 hover:bg-gray-300 rounded-full p-2 shadow-md">
+            <i class="fas fa-microphone text-gray-700 text-lg"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- Language Dropdown -->
+      <select name="language" class="w-full p-3 border border-gray-300 rounded">
+        <option {% if language == "Python" %}selected{% endif %}>Python</option>
+        <option {% if language == "Java" %}selected{% endif %}>Java</option>
+        <option {% if language == "C" %}selected{% endif %}>C</option>
+        <option {% if language == "C++" %}selected{% endif %}>C++</option>
+        <option {% if language == "JavaScript" %}selected{% endif %}>JavaScript</option>
+        <option {% if language == "HTML" %}selected{% endif %}>HTML</option>
+      </select>
+
+      <!-- Submit -->
+      <button type="submit"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded">
+        Generate Code
+      </button>
+    </form>
+
+    <!-- Response Block -->
+    {% if answer %}
+    <div class="mt-8">
+      <h3 class="text-xl font-semibold mb-3">🧾 Generated Code:</h3>
+      <div class="relative">
+        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto text-sm">
+<code id="code-block" class="language-{{ language|lower }}">{{ answer|escape }}</code></pre>
+        <div class="absolute top-2 right-2 flex gap-2">
+          <button onclick="copyCode()" class="bg-green-500 text-white px-3 py-1 text-sm rounded">Copy</button>
+          <button onclick="downloadCode()" class="bg-indigo-500 text-white px-3 py-1 text-sm rounded">Download</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+      <p class="text-red-600 font-medium mt-6">{{ error }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- JS Scripts -->
+<script>
+  hljs.highlightAll();
+
+  function copyCode() {
+    const code = document.getElementById("code-block").innerText;
+    navigator.clipboard.writeText(code);
+    alert("✅ Code copied to clipboard!");
+  }
+
+  function downloadCode() {
+    const code = document.getElementById("code-block").innerText;
+    const language = "{{ language|lower }}";
+    const blob = new Blob([code], { type: "text/plain" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "generated_code." + (
+      language === "python" ? "py" :
+      language === "c++" ? "cpp" :
+      language === "c" ? "c" :
+      language === "javascript" ? "js" :
+      language === "html" ? "html" : "txt"
+    );
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }
+
+  function startVoice() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.start();
+    recognition.onresult = function(event) {
+      document.getElementById("query-input").value = event.results[0][0].transcript;
+    };
+  }
+</script>
+
+{% endblock %}

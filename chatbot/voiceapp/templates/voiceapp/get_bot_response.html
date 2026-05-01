@@ -1,0 +1,60 @@
+from docx import Document  # For .docx support
+
+@csrf_exempt
+def get_bot_response(request):
+    if request.method == 'POST':
+        try:
+            prompt = request.POST.get("query", "").strip()
+            uploaded_file = request.FILES.get("file")
+
+            # 📁 Handle File Upload
+            if uploaded_file:
+                fs = FileSystemStorage()
+                filename = fs.save(uploaded_file.name, uploaded_file)
+                path = fs.path(filename)
+                ext = os.path.splitext(filename)[1].lower()
+                extracted_text = None
+
+                try:
+                    if ext == ".pdf":
+                        with open(path, "rb") as f:
+                            reader = PdfReader(f)
+                            extracted_text = "".join([p.extract_text() or "" for p in reader.pages])
+
+                    elif ext in [".txt", ".csv"]:
+                        with open(path, "r", encoding="utf-8") as f:
+                            extracted_text = f.read()
+
+                    elif ext == ".docx":
+                        doc = Document(path)
+                        extracted_text = "\n".join([para.text for para in doc.paragraphs])
+
+                    else:
+                        extracted_text = "⚠️ Unsupported file type: " + ext
+
+                    # 🔍 Summarize if prompt says "summarize"
+                    if "summarize" in prompt.lower() and extracted_text and len(extracted_text) >= 250:
+                        result = co.summarize(text=extracted_text[:3000])
+                        return JsonResponse({"answer": result.summary})
+                    else:
+                        return JsonResponse({"answer": extracted_text})
+
+                except Exception as e:
+                    return JsonResponse({"answer": f"⚠️ File error: {str(e)}"})
+
+            # 🌐 Handle links (YouTube or articles)
+            if prompt.startswith("http"):
+                # [your existing link summary logic here]
+                pass
+
+            # 💬 Regular text prompt to Cohere
+            response = co.generate(
+                model="command",
+                prompt=prompt,
+                max_tokens=100,
+                temperature=0.7
+            )
+            return JsonResponse({"answer": response.generations[0].text.strip()})
+
+        except Exception as e:
+            return JsonResponse({"answer": f"⚠️ Server error: {str(e)}"})

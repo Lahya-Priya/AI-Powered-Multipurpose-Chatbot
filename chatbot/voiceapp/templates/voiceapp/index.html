@@ -1,0 +1,120 @@
+{% extends 'voiceapp/layout.html' %}
+
+{% block content %}
+<div class="bg-white p-6 rounded-xl shadow-md w-full max-w-xl">
+  <h2 class="text-xl font-bold text-center mb-4">🤖 AI Voice Chatbot</h2>
+
+  <!-- Language selector -->
+  <div class="mb-3">
+    <label for="lang-select" class="block text-sm font-medium text-gray-700 mb-1">Choose Language:</label>
+    <select id="lang-select" class="w-full border rounded px-2 py-1">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="ta">Tamil</option>
+      <option value="te">Telugu</option>
+      <option value="kn">Kannada</option>
+
+    </select>
+  </div>
+
+  <!-- Chat messages -->
+  <div id="chat-area" class="mb-4 max-h-72 overflow-y-auto space-y-2">
+    <div class="bg-gray-200 rounded-lg p-2 text-right">You: Hello</div>
+    <div class="bg-gray-100 rounded-lg p-2 text-left"><strong>Bot:</strong> Hi there! How can I help you?</div>
+  </div>
+
+  <!-- Input section -->
+  <div class="flex items-center bg-gray-100 border border-gray-300 rounded-full px-3 py-2">
+    <button id="start-recognition" class="mr-2 text-gray-600 hover:text-black" title="Speak">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 11a3 3 0 0 0 3-3V4a3 3 0 0 0-6 0v4a3 3 0 0 0 3 3z"/>
+        <path d="M11 8a4 4 0 0 1-8 0H2a6 6 0 0 0 12 0h-1z"/>
+      </svg>
+    </button>
+    <input type="text" id="user-input" class="flex-grow bg-transparent outline-none" placeholder="Type your message..." />
+    <button id="send-button" class="ml-2 text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-1 rounded-full">Send</button>
+  </div>
+
+  <div id="status-message" class="text-sm text-center mt-2 text-gray-500"></div>
+</div>
+
+<script>
+  const startRecognitionBtn = document.getElementById('start-recognition');
+  const sendButton = document.getElementById('send-button');
+  const userInput = document.getElementById('user-input');
+  const chatArea = document.getElementById('chat-area');
+  const statusMessage = document.getElementById('status-message');
+  const langSelect = document.getElementById('lang-select');
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+  function addMessageToChat(sender, message) {
+    const div = document.createElement('div');
+    div.className = sender === 'user' ? 'bg-gray-200 rounded-lg p-2 text-right' : 'bg-gray-100 rounded-lg p-2 text-left';
+    div.innerHTML = sender === 'user' ? `You: ${message}` : `<strong>Bot:</strong> ${message}`;
+    chatArea.appendChild(div);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  if (recognition) {
+    recognition.lang = 'en-US'; // You can enhance this to change based on langSelect
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      statusMessage.textContent = '🎤 Listening...';
+      userInput.disabled = true;
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      userInput.value = transcript;
+    };
+
+    recognition.onerror = (event) => {
+      statusMessage.textContent = 'Error: ' + event.error;
+      userInput.disabled = false;
+    };
+
+    recognition.onend = () => {
+      statusMessage.textContent = '';
+      userInput.disabled = false;
+      if (userInput.value.trim()) sendMessage();
+    };
+
+    startRecognitionBtn.addEventListener('click', () => recognition.start());
+  } else {
+    startRecognitionBtn.disabled = true;
+    statusMessage.textContent = '⚠️ Voice input not supported.';
+  }
+
+  function sendMessage() {
+    const text = userInput.value.trim();
+    const language = langSelect.value;  // Get selected language
+    if (!text) return;
+    addMessageToChat('user', text);
+    userInput.value = '';
+    statusMessage.textContent = '⏳ Waiting...';
+
+    fetch('/voice/api/get_response/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: text, language: language })
+    })
+    .then(res => res.json())
+    .then(data => {
+      addMessageToChat('bot', data.answer);
+      statusMessage.textContent = '';
+    })
+    .catch(() => {
+      addMessageToChat('bot', '⚠️ Something went wrong.');
+      statusMessage.textContent = 'Error contacting server.';
+    });
+  }
+
+  sendButton.addEventListener('click', sendMessage);
+  userInput.addEventListener('keypress', e => {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+{% endblock %}

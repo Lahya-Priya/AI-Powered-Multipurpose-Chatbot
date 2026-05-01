@@ -1,0 +1,21 @@
+{% extends 'voiceapp/layout.html' %}
+
+{% block content %}
+<div class="w-full flex justify-center mt-16">
+  <div class="bg-white shadow-lg rounded-xl p-6 w-full max-w-2xl">
+    <h2 class="text-xl font-bold mb-4 text-center">📰 Top 10 News</h2>
+    <ul class="space-y-4">
+      {% for article in news_articles %}
+        <li class="border-b pb-2">
+          <strong>{{ article.title }}</strong><br />
+          {% if article.url %}
+            <a href="{{ article.url }}" class="text-blue-600 underline hover:text-blue-800" target="_blank">
+              Read more
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+
+
+
+{% extends 'voiceapp/layout.html' %}
+
+{% block content %}
+<div class="w-full flex justify-center mt-16">
+  <div class="bg-white shadow-lg rounded-xl p-6 w-full max-w-2xl">
+    <h2 class="text-xl font-bold mb-4 text-center">📄 Document Extractor</h2>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <input type="file" name="doc_file" accept=".pdf,.txt,.docx" class="w-full border border-gray-300 p-2 rounded" required />
+      
+      <!-- 🟩 Submit Button -->
+      <button type="submit" class="w-full bg-gray-800 text-white py-2 rounded hover:bg-black">
+        Extract Text
+      </button>
+    </form>
+
+    {% if extracted_text %}
+      <h3 class="text-lg font-semibold mt-6 mb-2">Extracted Text:</h3>
+      <div class="whitespace-pre-wrap border rounded p-3 bg-gray-50 max-h-96 overflow-y-auto">
+        {{ extracted_text }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

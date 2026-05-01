@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 220px;
+      height: 100vh;
+      background-color: #111827;
+      padding-top: 3rem;
+      transition: transform 0.3s ease;
+      transform: translateX(-100%);
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 1rem;
+      color: #d1d5db;
+      text-decoration: none;
+    }
+
+    .sidebar a:hover {
+      background-color: #1f2937;
+      color: white;
+    }
+
+    .sidebar-toggle {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1100;
+      background-color: #111827;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+    }
+
+    .main-content {
+      margin: 0 auto;
+      padding: 4rem 1rem 2rem;
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    @media (min-width: 1024px) {
+      .main-content {
+        padding-left: 240px;
+      }
+    }
+
+    .content-box {
+      background: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-top: 4rem;
+    }
+
+    .btn-dark {
+      background-color: #111827;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      transition: background 0.2s;
+    }
+
+    .btn-dark:hover {
+      background-color: #1f2937;
+    }
+
+    .input-box {
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 0.375rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Toggle Button -->
+  <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  <!-- Sidebar Navigation -->
+<div class="sidebar" id="sidebar">
+  <a href="/">🤖 AI Chatbot</a>
+  <a href="/weather/">🌦️ Weather</a>
+  <a href="/news/">📰 News</a>
+  <a href="/pdf/">📄 PDF Extractor</a>
+  <a href="/recipes/">🍽️ Recipes</a>
+  <a href="/imagegen/">🖼️ Image Generator</a>
+  <a href="/link-summary/">🔗 Link Summarizer</a>
+  <a href="/code/">👨‍💻 AI Coding Assistant</a>
+</div>
+
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Sidebar Toggle Script (Persistent) -->
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const sidebarKey = 'sidebarState';
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('open');
+      localStorage.setItem(sidebarKey, sidebar.classList.contains('open') ? 'open' : 'closed');
+    }
+
+    // Keep sidebar open if last state was open
+    if (localStorage.getItem(sidebarKey) === 'open') {
+      sidebar.classList.add('open');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends 'voiceapp/layout.html' %}
+
+{% block content %}
+<div class="content-box mt-6">
+  <h2 class="text-xl font-bold mb-4 text-center">🍽️ Recipe Generator</h2>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    <input type="text" name="ingredients" placeholder="Enter ingredients (e.g. tomato, onion)" 
+           class="input-box w-full border p-2 rounded" required />
+    <button type="submit" class="btn-dark w-full bg-green-700 text-white py-2 rounded">Find Recipes</button>
+  </form>
+
+  {% if error %}
+    <p class="text-red-600 mt-4 text-center">{{ error }}</p>
+  {% endif %}
+
+  {% for recipe in recipes %}
+    <div class="mt-6 border rounded-lg p-4 shadow bg-white">
+      <h3 class="text-lg font-semibold mb-2">{{ recipe.title }}</h3>
+      {% if recipe.image %}
+        <img src="{{ recipe.image }}" alt="{{ recipe.title }}" class="w-48 h-auto mb-2 rounded" />
+      {% endif %}
+      {% if recipe.instructions %}
+        <p class="whitespace-pre-wrap text-sm text-gray-700">{{ recipe.instructions }}</p>
+      {% else %}
+        <p class="text-sm text-gray-600 italic">No instructions available.</p>
+      {% endif %}
+      {% if recipe.sourceUrl %}
+        <a href="{{ recipe.sourceUrl }}" class="text-blue-600 underline mt-2 inline-block" target="_blank">
+          View Full Recipe ↗
+        </a>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
